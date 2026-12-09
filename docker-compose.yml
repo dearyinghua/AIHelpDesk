@@ -9,6 +9,14 @@ services:
       - "3000:3000"
     env_file:
       - ./frontend/.env
+    environment:
+      # Outbound internet via local HTTP proxy (HTTPS uses CONNECT).
+      - HTTP_PROXY=http://192.168.1.41:10809
+      - HTTPS_PROXY=http://192.168.1.41:10809
+      - http_proxy=http://192.168.1.41:10809
+      - https_proxy=http://192.168.1.41:10809
+      - NO_PROXY=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
     volumes:
       - ./frontend:/app
       - frontend_node_modules:/app/node_modules
@@ -27,6 +35,13 @@ services:
       - ./backend/.env
     environment:
       - PYTHONUNBUFFERED=1
+      # Outbound internet via local HTTP proxy (HTTPS uses CONNECT).
+      - HTTP_PROXY=http://192.168.1.41:10809
+      - HTTPS_PROXY=http://192.168.1.41:10809
+      - http_proxy=http://192.168.1.41:10809
+      - https_proxy=http://192.168.1.41:10809
+      - NO_PROXY=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
       # Development mode
       - DEBUG=True
       - ENVIRONMENT=development
@@ -48,6 +63,7 @@ services:
       - ./backend/requirements.txt:/app/requirements.txt
       - ./uploads:/app/uploads
       - ./config:/app/config
+      - temp_data:/app/temp
       - backend_assets:/app/assets
       # Add caching volumes for models
       - huggingface_cache:/app/.cache/huggingface
@@ -81,6 +97,12 @@ services:
       - PYTHONUNBUFFERED=1
       - DEBUG=True
       - ENVIRONMENT=development
+      - HTTP_PROXY=http://192.168.1.41:10809
+      - HTTPS_PROXY=http://192.168.1.41:10809
+      - http_proxy=http://192.168.1.41:10809
+      - https_proxy=http://192.168.1.41:10809
+      - NO_PROXY=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
       # HuggingFace caching configuration (shared with backend)
       - HF_HOME=/app/.cache/huggingface
       - HF_HUB_CACHE=/app/.cache/huggingface/hub
@@ -96,6 +118,7 @@ services:
       - ./backend:/app
       - ./uploads:/app/uploads
       - ./config:/app/config
+      - temp_data:/app/temp
       # Share the same caching volumes with backend
       - huggingface_cache:/app/.cache/huggingface
     depends_on:
@@ -123,6 +146,12 @@ services:
       - PYTHONUNBUFFERED=1
       - DEBUG=True
       - ENVIRONMENT=development
+      - HTTP_PROXY=http://192.168.1.41:10809
+      - HTTPS_PROXY=http://192.168.1.41:10809
+      - http_proxy=http://192.168.1.41:10809
+      - https_proxy=http://192.168.1.41:10809
+      - NO_PROXY=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
       # FastEmbed (dedup embeddings) shares the HuggingFace cache
       - HF_HOME=/app/.cache/huggingface
       - HF_HUB_CACHE=/app/.cache/huggingface/hub
@@ -155,6 +184,12 @@ services:
       - PYTHONUNBUFFERED=1
       - DEBUG=True
       - ENVIRONMENT=development
+      - HTTP_PROXY=http://192.168.1.41:10809
+      - HTTPS_PROXY=http://192.168.1.41:10809
+      - http_proxy=http://192.168.1.41:10809
+      - https_proxy=http://192.168.1.41:10809
+      - NO_PROXY=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,::1,db,redis,backend,frontend,host.docker.internal
     volumes:
       - ./backend:/app
     depends_on:
@@ -216,3 +251,5 @@ volumes:
   backend_assets:
   # Add new volumes for model caching
   huggingface_cache:
+  # Uploaded PDFs, shared by the API and the knowledge processor
+  temp_data:
